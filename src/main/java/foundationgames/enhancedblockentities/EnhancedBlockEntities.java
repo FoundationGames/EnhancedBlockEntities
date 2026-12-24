@@ -3,6 +3,7 @@ package foundationgames.enhancedblockentities;
 import foundationgames.enhancedblockentities.client.model.ModelIdentifiers;
 import foundationgames.enhancedblockentities.client.model.item.EBEIsChristmasProperty;
 import foundationgames.enhancedblockentities.client.render.SignRenderManager;
+import foundationgames.enhancedblockentities.client.render.gui.BakedSignGuiElementRenderer;
 import foundationgames.enhancedblockentities.client.resource.template.TemplateLoader;
 import foundationgames.enhancedblockentities.config.EBEConfig;
 import foundationgames.enhancedblockentities.util.EBEUtil;
@@ -10,7 +11,8 @@ import foundationgames.enhancedblockentities.util.ResourceUtil;
 import foundationgames.enhancedblockentities.util.WorldUtil;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.item.property.bool.BooleanProperties;
@@ -47,8 +49,9 @@ public final class EnhancedBlockEntities implements ClientModInitializer {
 
         BooleanProperties.ID_MAPPER.put(EBEUtil.id("ebe_is_christmas"), EBEIsChristmasProperty.CODEC);
 
-        WorldRenderEvents.END.register(SignRenderManager::endFrame);
+        WorldRenderEvents.END_EXTRACTION.register(SignRenderManager::endFrame);
         ClientTickEvents.END_WORLD_TICK.register(WorldUtil.EVENT_LISTENER);
+        SpecialGuiElementRegistry.register(ctx -> new BakedSignGuiElementRenderer(ctx.vertexConsumers()));
 
         ModelIdentifiers.init();
         EBESetup.setupResourceProviders();

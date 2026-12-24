@@ -35,7 +35,7 @@ public interface BlockEntityRenderCondition {
         }
         double dist = AbstractSignBlockEntityRenderAccessor.enhanced_bes$getRenderDistance();
         Vec3d blockPos = Vec3d.ofCenter(entity.getPos());
-        Vec3d playerPos = MinecraftClient.getInstance().player.getPos();
+        Vec3d playerPos = MinecraftClient.getInstance().player.getEntityPos();
         if (config.signTextRendering.equals("most")) {
             return blockPos.isInRange(playerPos, dist * 0.6);
         }

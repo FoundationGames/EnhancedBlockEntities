@@ -7,6 +7,7 @@ import net.minecraft.client.texture.atlas.AtlasSource;
 import net.minecraft.client.texture.atlas.DirectoryAtlasSource;
 import net.minecraft.client.texture.atlas.SingleAtlasSource;
 import net.minecraft.resource.InputSupplier;
+import net.minecraft.resource.PackVersion;
 import net.minecraft.resource.ResourcePack;
 import net.minecraft.resource.ResourcePackInfo;
 import net.minecraft.resource.ResourcePackSource;
@@ -16,6 +17,7 @@ import net.minecraft.resource.metadata.ResourceMetadataMap;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.dynamic.Range;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
@@ -46,10 +48,10 @@ public class EBEPack implements ResourcePack {
     public EBEPack(Identifier id, TemplateLoader templates) {
         this.templates = templates;
 
+        PackVersion version = SharedConstants.getGameVersion().packVersion(ResourceType.CLIENT_RESOURCES);
         this.packMeta = new PackResourceMetadata(
                 Text.literal("Enhanced Block Entities Resources"),
-                SharedConstants.getGameVersion().getResourceVersion(ResourceType.CLIENT_RESOURCES),
-                Optional.empty());
+                new Range<>(version));
 
         this.packInfo = new ResourcePackInfo(id.toString(), Text.literal(id.toString()), ResourcePackSource.BUILTIN, Optional.empty());
     }
@@ -128,7 +130,10 @@ public class EBEPack implements ResourcePack {
     @Nullable
     @Override
     public <T> T parseMetadata(ResourceMetadataSerializer<T> meta) {
-        return ResourceMetadataMap.of(PackResourceMetadata.SERIALIZER, this.packMeta).get(meta);
+        return ResourceMetadataMap.of(
+                PackResourceMetadata.CLIENT_RESOURCES_SERIALIZER, this.packMeta,
+                PackResourceMetadata.DESCRIPTION_SERIALIZER, this.packMeta
+        ).get(meta);
     }
 
     @Override

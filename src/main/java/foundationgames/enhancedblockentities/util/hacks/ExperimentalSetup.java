@@ -57,7 +57,7 @@ public enum ExperimentalSetup {;
         EBEPack p = ResourceUtil.getTopLevelPack();
 
         for (var color : DyeColor.values()) {
-            ResourceHacks.addBedParticleTexture(color.getName(), "entity/bed/"+color.getName(), manager, p);
+            ResourceHacks.addBedParticleTexture(color.getId(), "entity/bed/"+color.getId(), manager, p);
         }
     }
 
@@ -75,6 +75,7 @@ public enum ExperimentalSetup {;
         ResourceHacks.addSignParticleTexture("crimson", "entity/signs/crimson", manager, p);
         ResourceHacks.addSignParticleTexture("warped", "entity/signs/warped", manager, p);
         ResourceHacks.addSignParticleTexture("bamboo", "entity/signs/bamboo", manager, p);
+        ResourceHacks.addSignParticleTexture("pale_oak", "entity/signs/pale_oak", manager, p);
     }
 
     public static void cacheResources(ResourceManager resources) {

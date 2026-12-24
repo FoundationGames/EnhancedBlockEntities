@@ -17,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EnderChestBlockEntity.class)
 public abstract class EnderChestBlockEntityMixin extends BlockEntity implements AppearanceStateHolder {
-    @Unique private int enhanced_bes$modelState = 0;
-    @Unique private int enhanced_bes$renderState = 0;
+    @Unique private volatile int enhanced_bes$modelState = 0;
+    @Unique private volatile int enhanced_bes$renderState = 0;
 
     private EnderChestBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);

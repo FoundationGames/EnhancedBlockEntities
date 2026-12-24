@@ -1,14 +1,9 @@
 package foundationgames.enhancedblockentities.client.model;
 
-import net.fabricmc.fabric.api.renderer.v1.Renderer;
-import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
-import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
-import net.fabricmc.fabric.api.renderer.v1.model.ModelHelper;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.render.model.json.ModelTransformation;
+import net.minecraft.client.render.model.BlockModelPart;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -16,40 +11,33 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
-public class DynamicBakedModel implements BakedModel, FabricBakedModel {
-    private final BakedModel[] models;
+public class DynamicBakedModel implements BlockStateModel {
+    private final BlockModelPart[] models;
     private final ModelSelector selector;
     private final DynamicModelEffects effects;
 
     private final ThreadLocal<int[]> activeModelIndices;
-    private final ThreadLocal<BakedModel[]> displayedModels;
+    private final ThreadLocal<BlockModelPart[]> displayedModels;
 
-    public DynamicBakedModel(BakedModel[] models, ModelSelector selector, DynamicModelEffects effects) {
+    public DynamicBakedModel(BlockModelPart[] models, ModelSelector selector, DynamicModelEffects effects) {
         this.models = models;
         this.selector = selector;
         this.effects = effects;
 
         this.activeModelIndices = ThreadLocal.withInitial(() -> new int[selector.displayedModelCount]);
-        this.displayedModels = ThreadLocal.withInitial(() -> new BakedModel[selector.displayedModelCount]);
+        this.displayedModels = ThreadLocal.withInitial(() -> new BlockModelPart[selector.displayedModelCount]);
     }
 
     @Override
-    public boolean isVanillaAdapter() {
-        return false;
-    }
-
-    @Override
-    public void emitBlockQuads(QuadEmitter emitter, BlockRenderView view, BlockState state, BlockPos pos, Supplier<Random> rng, Predicate<@Nullable Direction> cullTest) {
-        RenderMaterial mat = null;
-
+    public void emitQuads(QuadEmitter emitter, BlockRenderView view, BlockPos pos, BlockState state, Random rng, Predicate<@Nullable Direction> cullTest) {
         var indices = this.activeModelIndices.get();
         var models = this.displayedModels.get();
 
-        getSelector().writeModelIndices(view, state, pos, rng, indices);
+        getSelector().writeModelIndices(view, state, pos, () -> rng, indices);
         for (int i = 0; i < indices.length; i++) {
             int modelIndex = indices[i];
 
@@ -60,53 +48,36 @@ public class DynamicBakedModel implements BakedModel, FabricBakedModel {
             }
         }
 
-        var renderer = Renderer.get();
-        if (renderer != null) {
-            mat = renderer.materialById(RenderMaterial.STANDARD_ID);
-        }
-
-        for (int i = 0; i <= 6; i++) {
-            Direction dir = ModelHelper.faceFromIndex(i);
-            for (BakedModel model : models) if (model != null) {
-                for (BakedQuad quad : model.getQuads(state, dir, rng.get())) {
-                    emitter.fromVanilla(quad, mat, dir);
-                    emitter.emit();
-                }
+        for (BlockModelPart model : models) {
+            if (model != null) {
+                model.emitQuads(emitter, cullTest);
             }
         }
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction face, Random random) {
-        return models[0].getQuads(state, face, random);
+    public @Nullable Object createGeometryKey(BlockRenderView view, BlockPos pos, BlockState state, Random random) {
+        var indices = this.activeModelIndices.get();
+        getSelector().writeModelIndices(view, state, pos, () -> random, indices);
+        return new GeometryKey(this, Arrays.copyOf(indices, indices.length));
     }
 
     @Override
-    public boolean useAmbientOcclusion() {
-        return getEffects().ambientOcclusion();
+    public void addParts(Random random, List<BlockModelPart> parts) {
+        parts.add(this.models[0]);
     }
 
     @Override
-    public boolean hasDepth() {
-        return false;
+    public Sprite particleSprite() {
+        return models[getSelector().getParticleModelIndex()].particleSprite();
     }
 
     @Override
-    public boolean isSideLit() {
-        return false;
+    public Sprite particleSprite(BlockRenderView view, BlockPos pos, BlockState state) {
+        return models[getSelector().getParticleModelIndex()].particleSprite();
     }
 
-    @Override
-    public Sprite getParticleSprite() {
-        return models[getSelector().getParticleModelIndex()].getParticleSprite();
-    }
-
-    @Override
-    public ModelTransformation getTransformation() {
-        return null;
-    }
-
-    public BakedModel[] getModels() {
+    public BlockModelPart[] getModels() {
         return models;
     }
 
@@ -116,5 +87,19 @@ public class DynamicBakedModel implements BakedModel, FabricBakedModel {
 
     public DynamicModelEffects getEffects() {
         return effects;
+    }
+
+    private record GeometryKey(DynamicBakedModel model, int[] indices) {
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof GeometryKey other)) return false;
+            return this.model == other.model && Arrays.equals(this.indices, other.indices);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * System.identityHashCode(this.model) + Arrays.hashCode(this.indices);
+        }
     }
 }

@@ -17,18 +17,18 @@ import foundationgames.enhancedblockentities.client.resource.EBEPack;
 import foundationgames.enhancedblockentities.util.DateUtil;
 import foundationgames.enhancedblockentities.util.EBEUtil;
 import foundationgames.enhancedblockentities.util.ResourceUtil;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.model.loading.v1.FabricBakedModelManager;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShulkerBoxBlock;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.BlockRenderLayer;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.DyeColor;
@@ -113,8 +113,6 @@ public enum EBESetup {;
 
     public static void setupRRPBells() {
         ResourceUtil.addBellBlockState(ResourceUtil.getPackForCompat());
-
-        ResourceUtil.getBasePack().addSingleBlockSprite(Identifier.of("entity/bell/bell_body"));
     }
 
     public static void setupRRPBeds() {
@@ -134,7 +132,7 @@ public enum EBESetup {;
         EBEPack pCompat = ResourceUtil.getPackForCompat();
 
         for (DyeColor color : EBEUtil.DEFAULTED_DYE_COLORS) {
-            var id = color != null ? color.getName()+"_shulker_box" : "shulker_box";
+            var id = color != null ? color.getId()+"_shulker_box" : "shulker_box";
             ResourceUtil.addShulkerBoxBlockStates(color, pCompat);
             ResourceUtil.addShulkerBoxModels(color, p);
             ResourceUtil.addParentModel("block/"+id, Identifier.of("item/"+id), p);
@@ -158,26 +156,28 @@ public enum EBESetup {;
     public static void setupResourceProviders() {
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "chest_center"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.CHEST_CENTER,
                                 ModelIdentifiers.CHEST_CENTER_TRUNK,
                                 ModelIdentifiers.CHRISTMAS_CHEST_CENTER,
                                 ModelIdentifiers.CHRISTMAS_CHEST_CENTER_TRUNK
                         },
+                        settings,
                         ModelSelector.CHEST_WITH_CHRISTMAS,
                         DynamicModelEffects.CHEST
                 )
         ));
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "chest_left"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.CHEST_LEFT,
                                 ModelIdentifiers.CHEST_LEFT_TRUNK,
                                 ModelIdentifiers.CHRISTMAS_CHEST_LEFT,
                                 ModelIdentifiers.CHRISTMAS_CHEST_LEFT_TRUNK
                         },
+                        settings,
                         ModelSelector.CHEST_WITH_CHRISTMAS,
                         DynamicModelEffects.CHEST
                 )
@@ -185,63 +185,68 @@ public enum EBESetup {;
 
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "chest_right"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.CHEST_RIGHT,
                                 ModelIdentifiers.CHEST_RIGHT_TRUNK,
                                 ModelIdentifiers.CHRISTMAS_CHEST_RIGHT,
                                 ModelIdentifiers.CHRISTMAS_CHEST_RIGHT_TRUNK
                         },
+                        settings,
                         ModelSelector.CHEST_WITH_CHRISTMAS,
                         DynamicModelEffects.CHEST
                 )
         ));
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "trapped_chest_center"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.TRAPPED_CHEST_CENTER,
                                 ModelIdentifiers.TRAPPED_CHEST_CENTER_TRUNK,
                                 ModelIdentifiers.CHRISTMAS_CHEST_CENTER,
                                 ModelIdentifiers.CHRISTMAS_CHEST_CENTER_TRUNK
                         },
+                        settings,
                         ModelSelector.CHEST_WITH_CHRISTMAS,
                         DynamicModelEffects.CHEST
                 )
         ));
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "trapped_chest_left"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.TRAPPED_CHEST_LEFT,
                                 ModelIdentifiers.TRAPPED_CHEST_LEFT_TRUNK,
                                 ModelIdentifiers.CHRISTMAS_CHEST_LEFT,
                                 ModelIdentifiers.CHRISTMAS_CHEST_LEFT_TRUNK
                         },
+                        settings,
                         ModelSelector.CHEST_WITH_CHRISTMAS,
                         DynamicModelEffects.CHEST
                 )
         ));
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "trapped_chest_right"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.TRAPPED_CHEST_RIGHT,
                                 ModelIdentifiers.TRAPPED_CHEST_RIGHT_TRUNK,
                                 ModelIdentifiers.CHRISTMAS_CHEST_RIGHT,
                                 ModelIdentifiers.CHRISTMAS_CHEST_RIGHT_TRUNK
                         },
+                        settings,
                         ModelSelector.CHEST_WITH_CHRISTMAS,
                         DynamicModelEffects.CHEST
                 )
         ));
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "ender_chest_center"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.ENDER_CHEST_CENTER,
                                 ModelIdentifiers.ENDER_CHEST_CENTER_TRUNK
                         },
+                        settings,
                         ModelSelector.CHEST,
                         DynamicModelEffects.CHEST
                 )
@@ -249,56 +254,61 @@ public enum EBESetup {;
 
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "bell_between_walls"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.BELL_BETWEEN_WALLS_WITH_BELL,
                                 ModelIdentifiers.BELL_BETWEEN_WALLS
                         },
+                        settings,
                         ModelSelector.BELL,
                         DynamicModelEffects.BELL
                 )
         ));
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "bell_ceiling"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.BELL_CEILING_WITH_BELL,
                                 ModelIdentifiers.BELL_CEILING
                         },
+                        settings,
                         ModelSelector.BELL,
                         DynamicModelEffects.BELL
                 )
         ));
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "bell_floor"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.BELL_FLOOR_WITH_BELL,
                                 ModelIdentifiers.BELL_FLOOR
                         },
+                        settings,
                         ModelSelector.BELL,
                         DynamicModelEffects.BELL
                 )
         ));
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "bell_wall"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         new Identifier[] {
                                 ModelIdentifiers.BELL_WALL_WITH_BELL,
                                 ModelIdentifiers.BELL_WALL
                         },
+                        settings,
                         ModelSelector.BELL,
                         DynamicModelEffects.BELL
                 )
         ));
         for (DyeColor color : EBEUtil.DEFAULTED_DYE_COLORS) {
             ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
-                    Identifier.of("builtin", color != null ? color.getName()+"_shulker_box" : "shulker_box"),
-                    () -> new DynamicUnbakedModel(
+                    Identifier.of("builtin", color != null ? color.getId()+"_shulker_box" : "shulker_box"),
+                    settings -> new DynamicUnbakedModel(
                             new Identifier[] {
                                     ModelIdentifiers.SHULKER_BOXES.get(color),
                                     ModelIdentifiers.SHULKER_BOX_BOTTOMS.get(color)
                             },
+                            settings,
                             ModelSelector.SHULKER_BOX,
                             DynamicModelEffects.SHULKER_BOX
                     )
@@ -308,8 +318,9 @@ public enum EBESetup {;
         DecoratedPotModelSelector decoratedPotSelector = new DecoratedPotModelSelector();
         ModelLoadingPlugin.register(new DynamicModelProvidingPlugin(
                 Identifier.of("builtin", "decorated_pot"),
-                () -> new DynamicUnbakedModel(
+                settings -> new DynamicUnbakedModel(
                         decoratedPotSelector.createModelIDs(),
+                        settings,
                         decoratedPotSelector,
                         DynamicModelEffects.DECORATED_POT
                 )
@@ -317,45 +328,45 @@ public enum EBESetup {;
     }
 
     public static void setupChests() {
-        BlockRenderLayerMap.INSTANCE.putBlock(Blocks.CHEST, RenderLayer.getCutoutMipped());
-        BlockRenderLayerMap.INSTANCE.putBlock(Blocks.TRAPPED_CHEST, RenderLayer.getCutoutMipped());
-        BlockRenderLayerMap.INSTANCE.putBlock(Blocks.ENDER_CHEST, RenderLayer.getCutoutMipped());
+        BlockRenderLayerMap.putBlock(Blocks.CHEST, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(Blocks.TRAPPED_CHEST, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(Blocks.ENDER_CHEST, BlockRenderLayer.CUTOUT);
 
-        Function<BlockEntity, Integer> christmasChestSelector = entity -> {
+        Function<BlockState, Integer> christmasChestSelector = state -> {
             int os = DateUtil.isChristmas() ? 3 : 0;
-            ChestType type = entity.getCachedState().get(Properties.CHEST_TYPE);
+            ChestType type = state.get(Properties.CHEST_TYPE);
             return type == ChestType.RIGHT ? 2 + os : type == ChestType.LEFT ? 1 + os : os;
         };
         EnhancedBlockEntityRegistry.register(Blocks.CHEST, BlockEntityType.CHEST, BlockEntityRenderCondition.CHEST,
                 new ChestBlockEntityRendererOverride(() -> {
-                    FabricBakedModelManager manager =  MinecraftClient.getInstance().getBakedModelManager();
-                    return new BakedModel[] {
-                            manager.getModel(ModelIdentifiers.CHEST_CENTER_LID),
-                            manager.getModel(ModelIdentifiers.CHEST_LEFT_LID),
-                            manager.getModel(ModelIdentifiers.CHEST_RIGHT_LID),
-                            manager.getModel(ModelIdentifiers.CHRISTMAS_CHEST_CENTER_LID),
-                            manager.getModel(ModelIdentifiers.CHRISTMAS_CHEST_LEFT_LID),
-                            manager.getModel(ModelIdentifiers.CHRISTMAS_CHEST_RIGHT_LID)
+                    FabricBakedModelManager manager = MinecraftClient.getInstance().getBakedModelManager();
+                    return new BlockStateModel[] {
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHEST_CENTER_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHEST_LEFT_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHEST_RIGHT_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHRISTMAS_CHEST_CENTER_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHRISTMAS_CHEST_LEFT_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHRISTMAS_CHEST_RIGHT_LID))
                     };
                 }, christmasChestSelector)
         );
         EnhancedBlockEntityRegistry.register(Blocks.TRAPPED_CHEST, BlockEntityType.TRAPPED_CHEST, BlockEntityRenderCondition.CHEST,
                 new ChestBlockEntityRendererOverride(() -> {
                     FabricBakedModelManager manager = MinecraftClient.getInstance().getBakedModelManager();
-                    return new BakedModel[] {
-                            manager.getModel(ModelIdentifiers.TRAPPED_CHEST_CENTER_LID),
-                            manager.getModel(ModelIdentifiers.TRAPPED_CHEST_LEFT_LID),
-                            manager.getModel(ModelIdentifiers.TRAPPED_CHEST_RIGHT_LID),
-                            manager.getModel(ModelIdentifiers.CHRISTMAS_CHEST_CENTER_LID),
-                            manager.getModel(ModelIdentifiers.CHRISTMAS_CHEST_LEFT_LID),
-                            manager.getModel(ModelIdentifiers.CHRISTMAS_CHEST_RIGHT_LID)
+                    return new BlockStateModel[] {
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.TRAPPED_CHEST_CENTER_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.TRAPPED_CHEST_LEFT_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.TRAPPED_CHEST_RIGHT_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHRISTMAS_CHEST_CENTER_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHRISTMAS_CHEST_LEFT_LID)),
+                            manager.getModel(ModelIdentifiers.key(ModelIdentifiers.CHRISTMAS_CHEST_RIGHT_LID))
                     };
                 }, christmasChestSelector)
         );
         EnhancedBlockEntityRegistry.register(Blocks.ENDER_CHEST, BlockEntityType.ENDER_CHEST, BlockEntityRenderCondition.CHEST,
                 new ChestBlockEntityRendererOverride(() -> {
                     FabricBakedModelManager manager = MinecraftClient.getInstance().getBakedModelManager();
-                    return new BakedModel[] { manager.getModel(ModelIdentifiers.ENDER_CHEST_CENTER_LID) };
+                    return new BlockStateModel[] { manager.getModel(ModelIdentifiers.key(ModelIdentifiers.ENDER_CHEST_CENTER_LID)) };
                 }, entity -> 0)
         );
     }
@@ -397,7 +408,7 @@ public enum EBESetup {;
             EnhancedBlockEntityRegistry.register(sign, BlockEntityType.HANGING_SIGN, BlockEntityRenderCondition.SIGN,
                     new SignBlockEntityRendererOverride()
             );
-            BlockRenderLayerMap.INSTANCE.putBlock(sign, RenderLayer.getCutout());
+            BlockRenderLayerMap.putBlock(sign, BlockRenderLayer.CUTOUT);
         }
     }
 
@@ -429,12 +440,12 @@ public enum EBESetup {;
     public static void setupShulkerBoxes() {
         for (DyeColor color : EBEUtil.DEFAULTED_DYE_COLORS) {
             var block = ShulkerBoxBlock.get(color);
-            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderLayer.getCutoutMipped());
+            BlockRenderLayerMap.putBlock(block, BlockRenderLayer.CUTOUT);
             EnhancedBlockEntityRegistry.register(block, BlockEntityType.SHULKER_BOX, BlockEntityRenderCondition.SHULKER_BOX,
                     new ShulkerBoxBlockEntityRendererOverride((map) -> {
-                        var models =  MinecraftClient.getInstance().getBakedModelManager();
+                        var models = MinecraftClient.getInstance().getBakedModelManager();
                         for (DyeColor dc : EBEUtil.DEFAULTED_DYE_COLORS) {
-                            map.put(dc, models.getModel(ModelIdentifiers.SHULKER_BOX_LIDS.get(dc)));
+                            map.put(dc, models.getModel(ModelIdentifiers.key(ModelIdentifiers.SHULKER_BOX_LIDS.get(dc))));
                         }
                     })
             );

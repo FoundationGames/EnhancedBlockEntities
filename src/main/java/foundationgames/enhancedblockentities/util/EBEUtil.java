@@ -4,11 +4,13 @@ import foundationgames.enhancedblockentities.EnhancedBlockEntities;
 import net.fabricmc.fabric.api.renderer.v1.model.ModelHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.BlockRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.model.BakedQuad;
+import net.minecraft.client.render.model.BlockModelPart;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.DefaultResourcePack;
 import net.minecraft.resource.ResourcePack;
@@ -41,11 +43,17 @@ public enum EBEUtil {;
         return h >= 0 ? h * 90 : 0;
     }
 
-    public static void renderBakedModel(VertexConsumerProvider vertexConsumers, BlockState state, MatrixStack matrices, BakedModel model, int light, int overlay) {
-        VertexConsumer vertices = vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state));
-        for (int i = 0; i <= 6; i++) {
-            for (BakedQuad q : model.getQuads(null, ModelHelper.faceFromIndex(i), dummy)) {
-                vertices.quad(matrices.peek(), q, 1, 1, 1, 1, light, overlay);
+    public static void renderBakedModel(OrderedRenderCommandQueue queue, BlockState state, MatrixStack matrices, BlockStateModel model, int light, int overlay) {
+        queue.submitBlockStateModel(matrices, BlockRenderLayers.getEntityBlockLayer(state), model, 1, 1, 1, light, overlay, 0);
+    }
+
+    public static void renderBakedModel(VertexConsumerProvider vertexConsumers, BlockState state, MatrixStack matrices, BlockStateModel model, int light, int overlay) {
+        VertexConsumer vertices = vertexConsumers.getBuffer(BlockRenderLayers.getEntityBlockLayer(state));
+        for (BlockModelPart part : model.getParts(dummy)) {
+            for (int i = 0; i <= 6; i++) {
+                for (BakedQuad q : part.getQuads(ModelHelper.faceFromIndex(i))) {
+                    vertices.quad(matrices.peek(), q, 1, 1, 1, 1, light, overlay);
+                }
             }
         }
     }

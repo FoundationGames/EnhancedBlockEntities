@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Unique;
 @Pseudo
 @Mixin(value = RenderSection.class, remap = false)
 public class RenderSectionMixin implements ChunkRebuildTaskAccess {
-    private @Unique @Nullable Runnable enhanced_bes$taskAfterRebuild = null;
+    private @Unique @Nullable volatile Runnable enhanced_bes$taskAfterRebuild = null;
 
     @Override
     public Runnable enhanced_bes$getTaskAfterRebuild() {

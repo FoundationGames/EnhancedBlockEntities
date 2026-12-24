@@ -1,5 +1,7 @@
 package foundationgames.enhancedblockentities.config.gui.widget;
 
+import net.minecraft.client.font.Alignment;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.AbstractTextWidget;
@@ -13,6 +15,15 @@ public class SectionTextWidget extends AbstractTextWidget {
     public SectionTextWidget(int x, int y, int width, int height, Text message, TextRenderer textRenderer) {
         super(x, y, width, height, message, textRenderer);
         this.active = false;
+    }
+
+    @Override
+    public void draw(DrawnTextConsumer textConsumer) {
+        var font = this.getTextRenderer();
+        var msg = this.getMessage();
+        int tx = this.getX() + (this.getWidth() / 2);
+        int ty = (this.getY() + this.getHeight()) - 6 - (font.fontHeight / 2);
+        textConsumer.text(Alignment.CENTER, tx, ty, msg);
     }
 
     @Override
@@ -39,6 +50,6 @@ public class SectionTextWidget extends AbstractTextWidget {
         context.fill(l, y, ml, y + 2, white);
         context.fill(mr, y, r, y + 2, white);
 
-        context.drawCenteredTextWithShadow(font, msg, tx, ty, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(font, msg, tx, ty, white);
     }
 }

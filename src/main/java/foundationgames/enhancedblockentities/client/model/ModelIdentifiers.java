@@ -3,8 +3,11 @@ package foundationgames.enhancedblockentities.client.model;
 import foundationgames.enhancedblockentities.EnhancedBlockEntities;
 import foundationgames.enhancedblockentities.config.EBEConfig;
 import foundationgames.enhancedblockentities.util.EBEUtil;
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
 import net.minecraft.block.DecoratedPotPattern;
+import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.DyeColor;
@@ -19,6 +22,7 @@ import java.util.function.Predicate;
 
 public final class ModelIdentifiers implements ModelLoadingPlugin {
     private static final Map<Predicate<EBEConfig>, Set<Identifier>> modelLoaders = new HashMap<>();
+    private static final Map<Identifier, ExtraModelKey<BlockStateModel>> EXTRA_MODEL_KEYS = new HashMap<>();
 
     public static final Predicate<EBEConfig> CHEST_PREDICATE = c -> c.renderEnhancedChests;
     public static final Predicate<EBEConfig> BELL_PREDICATE = c -> c.renderEnhancedBells;
@@ -80,7 +84,7 @@ public final class ModelIdentifiers implements ModelLoadingPlugin {
 
     static {
         for (DyeColor color : EBEUtil.DEFAULTED_DYE_COLORS) {
-            var id = color != null ? "block/"+color.getName()+"_shulker_box" : "block/shulker_box";
+            var id = color != null ? "block/"+color.getId()+"_shulker_box" : "block/shulker_box";
             SHULKER_BOXES.put(color, of(id, SHULKER_BOX_PREDICATE));
             SHULKER_BOX_BOTTOMS.put(color, of(id+"_bottom", SHULKER_BOX_PREDICATE));
             SHULKER_BOX_LIDS.put(color, of(id+"_lid", SHULKER_BOX_PREDICATE));
@@ -93,6 +97,10 @@ public final class ModelIdentifiers implements ModelLoadingPlugin {
         ModelLoadingPlugin.register(new ModelIdentifiers());
     }
 
+    public static ExtraModelKey<BlockStateModel> key(Identifier id) {
+        return EXTRA_MODEL_KEYS.computeIfAbsent(id, i -> ExtraModelKey.create(i::toString));
+    }
+
     public static void refreshPotteryPatterns() {
         POTTERY_PATTERNS.clear();
 
@@ -101,10 +109,10 @@ public final class ModelIdentifiers implements ModelLoadingPlugin {
 
         for (var patternKey : Registries.DECORATED_POT_PATTERN.getKeys()) {
             var pattern = patternKey.getValue().getPath();
-            var ids = new Identifier[orderedHorizontalDirs.length];;
+            var ids = new Identifier[orderedHorizontalDirs.length];
 
             for (int i = 0; i < 4; i++) {
-                ids[i] = of("block/" + pattern + "_" + orderedHorizontalDirs[i].getName(),
+                ids[i] = of("block/" + pattern + "_" + orderedHorizontalDirs[i].getId(),
                         DECORATED_POT_PREDICATE);
             }
 
@@ -115,6 +123,7 @@ public final class ModelIdentifiers implements ModelLoadingPlugin {
     private static Identifier of(String id, Predicate<EBEConfig> condition) {
         Identifier idf = Identifier.of(id);
         modelLoaders.computeIfAbsent(condition, k -> new HashSet<>()).add(idf);
+        key(idf);
         return idf;
     }
 
@@ -124,7 +133,9 @@ public final class ModelIdentifiers implements ModelLoadingPlugin {
 
         for (var entry : modelLoaders.entrySet()) {
             if (entry.getKey().test(config)) {
-                ctx.addModels(entry.getValue());
+                for (Identifier id : entry.getValue()) {
+                    ctx.addModel(key(id), SimpleUnbakedExtraModel.blockStateModel(id));
+                }
             }
         }
     }

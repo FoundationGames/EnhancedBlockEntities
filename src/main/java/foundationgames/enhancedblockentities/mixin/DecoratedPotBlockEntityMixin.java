@@ -3,8 +3,7 @@ package foundationgames.enhancedblockentities.mixin;
 import foundationgames.enhancedblockentities.util.WorldUtil;
 import foundationgames.enhancedblockentities.util.duck.AppearanceStateHolder;
 import net.minecraft.block.entity.DecoratedPotBlockEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.storage.ReadView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,11 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(DecoratedPotBlockEntity.class)
 public class DecoratedPotBlockEntityMixin implements AppearanceStateHolder {
-    @Unique private int enhanced_bes$modelState = 0;
-    @Unique private int enhanced_bes$renderState = 0;
+    @Unique private volatile int enhanced_bes$modelState = 0;
+    @Unique private volatile int enhanced_bes$renderState = 0;
 
-    @Inject(method = "readNbt", at = @At("TAIL"))
-    private void enhanced_bes$updateChunkOnPatternsLoaded(NbtCompound nbt, RegistryWrapper.WrapperLookup rwl, CallbackInfo ci) {
+    @Inject(method = "readData", at = @At("TAIL"))
+    private void enhanced_bes$updateChunkOnPatternsLoaded(ReadView view, CallbackInfo ci) {
         var self = (DecoratedPotBlockEntity)(Object)this;
 
         if (self.getWorld() != null && self.getWorld().isClient()) {
@@ -31,16 +30,20 @@ public class DecoratedPotBlockEntityMixin implements AppearanceStateHolder {
         var self = (DecoratedPotBlockEntity)(Object)this;
         var world = self.getWorld();
 
-        if (self.lastWobbleType == null) {
+        if (world == null || !world.isClient() || self.lastWobbleType == null) {
             return;
         }
 
         this.updateAppearanceState(1, world, self.getPos());
 
-        WorldUtil.scheduleTimed(world, self.lastWobbleTime + self.lastWobbleType.lengthInTicks,
+        long endTime = self.lastWobbleTime + self.lastWobbleType.lengthInTicks;
+        WorldUtil.scheduleTimed(world, endTime,
                 () -> {
-                    if (self.getWorld().getTime() >= self.lastWobbleTime + self.lastWobbleType.lengthInTicks) {
-                        this.updateAppearanceState(0, world, self.getPos());
+                    var currentWorld = self.getWorld();
+                    var currentWobbleType = self.lastWobbleType;
+                    if (currentWorld != null && currentWobbleType != null
+                            && currentWorld.getTime() >= self.lastWobbleTime + currentWobbleType.lengthInTicks) {
+                        this.updateAppearanceState(0, currentWorld, self.getPos());
                     }
                 });
     }

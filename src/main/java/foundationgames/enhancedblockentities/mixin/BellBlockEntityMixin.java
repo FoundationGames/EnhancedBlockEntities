@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(BellBlockEntity.class)
 public class BellBlockEntityMixin extends BlockEntity implements AppearanceStateHolder {
-    @Unique private int enhanced_bes$modelState = 0;
-    @Unique private int enhanced_bes$renderState = 0;
+    @Unique private volatile int enhanced_bes$modelState = 0;
+    @Unique private volatile int enhanced_bes$renderState = 0;
 
     public BellBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);

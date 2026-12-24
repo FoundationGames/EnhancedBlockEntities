@@ -76,11 +76,11 @@ public class WidgetRowListWidget extends ElementListWidget<WidgetRowListWidget.E
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-            this.widget.setPosition(x - 3, y);
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            this.widget.setPosition(this.getX() - 3, this.getY());
             this.widget.refreshPositions();
 
-            this.widget.forEachChild(c -> c.render(context, mouseX, mouseY, tickDelta));
+            this.widget.forEachChild(c -> c.render(context, mouseX, mouseY, deltaTicks));
         }
     }
 }

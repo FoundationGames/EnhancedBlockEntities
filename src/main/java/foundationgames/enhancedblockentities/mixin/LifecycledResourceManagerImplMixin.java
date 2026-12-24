@@ -39,6 +39,9 @@ public abstract class LifecycledResourceManagerImplMixin {
 
     @Inject(method = "<init>", at = @At(value = "TAIL"))
     private void enhanced_bes$injectTopLevelPack(ResourceType type, List<ResourcePack> packs, CallbackInfo ci) {
+        if (type != ResourceType.CLIENT_RESOURCES) {
+            return;
+        }
         ExperimentalSetup.cacheResources((ResourceManager) this);
         ExperimentalSetup.setup();
 

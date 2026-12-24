@@ -18,8 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ShulkerBoxBlockEntityMixin extends BlockEntity implements AppearanceStateHolder {
     @Shadow public abstract float getAnimationProgress(float delta);
 
-    @Unique private int enhanced_bes$modelState = 0;
-    @Unique private int enhanced_bes$renderState = 0;
+    @Unique private volatile int enhanced_bes$modelState = 0;
+    @Unique private volatile int enhanced_bes$renderState = 0;
 
     public ShulkerBoxBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);

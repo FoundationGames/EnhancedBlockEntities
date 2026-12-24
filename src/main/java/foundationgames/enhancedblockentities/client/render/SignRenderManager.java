@@ -1,6 +1,6 @@
 package foundationgames.enhancedblockentities.client.render;
 
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
 
 public class SignRenderManager {
     private static int lastRenderedSigns = 0;
@@ -10,7 +10,7 @@ public class SignRenderManager {
         return lastRenderedSigns;
     }
 
-    public static void endFrame(WorldRenderContext ctx) {
+    public static void endFrame(WorldExtractionContext ctx) {
         lastRenderedSigns = renderedSigns;
         renderedSigns = 0;
     }
